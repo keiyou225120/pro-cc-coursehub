@@ -1,8 +1,14 @@
 {
   "permissions": {
     "allow": [
-      "Bash(./vendor/bin/sail *)",
-      "Bash(git *)"
+      "Bash(./vendor/bin/sail artisan test *)",
+      "Bash(./vendor/bin/sail bin pint --test *)",
+      "Bash(./vendor/bin/sail artisan route:list *)",
+      "Bash(./vendor/bin/sail artisan migrate:status *)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)"
     ],
     "deny": [
       "Bash(git push --force *)",
