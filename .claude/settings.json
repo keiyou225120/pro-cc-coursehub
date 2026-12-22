@@ -1,9 +1,32 @@
 {
   "permissions": {
     "allow": [
-      "Bash(php artisan *)",
-      "Bash(composer *)",
-      "Bash(npm *)"
+      "Bash(./vendor/bin/sail *)",
+      "Bash(git *)"
+    ],
+    "deny": [
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(git push --force-with-lease *)",
+      "Bash(git reset --hard *)",
+      "Bash(git clean *)",
+      "Bash(git checkout -- *)",
+      "Bash(git branch -D *)",
+      "Read(./.env)",
+      "Edit(./.env)",
+      "Bash(cat .env)",
+      "Bash(cat .env *)",
+      "Bash(cat ./.env)",
+      "Bash(cat ./.env *)",
+      "Bash(head .env *)",
+      "Bash(tail .env *)",
+      "Bash(less .env *)",
+      "Bash(grep * .env)",
+      "Bash(sed * .env)",
+      "Bash(rm .env)",
+      "Bash(rm .env *)",
+      "Bash(cp * .env)",
+      "Bash(mv * .env)"
     ]
   }
 }
