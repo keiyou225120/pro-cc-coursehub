@@ -55,8 +55,35 @@
             @endforeach
         </div>
 
+        {{-- 受験履歴 --}}
+        <div class="mt-8">
+            <h2 class="text-lg font-semibold text-gray-900 mb-3">受験履歴</h2>
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="border-b border-gray-200 text-left text-gray-500">
+                        <th class="py-2 font-medium">受験日時</th>
+                        <th class="py-2 font-medium">スコア</th>
+                        <th class="py-2 font-medium">合否</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($submissions as $history)
+                        <tr class="border-b border-gray-100">
+                            <td class="py-2 text-gray-700">{{ $history->submitted_at->format('Y/m/d H:i') }}</td>
+                            <td class="py-2 text-gray-900 font-medium">{{ $history->score }}%</td>
+                            <td class="py-2 {{ $history->score >= $quiz->passing_score ? 'text-green-700' : 'text-red-700' }}">
+                                {{ $history->score >= $quiz->passing_score ? '合格' : '不合格' }}
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+
         <div class="mt-8 flex flex-wrap gap-3">
-            <a href="{{ route('courses.quizzes.show', [$course, $quiz]) }}" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg px-4 py-2.5 shadow-sm transition-all duration-150">再受験する</a>
+            @can('submit', [\App\Models\Submission::class, $quiz, $course])
+                <a href="{{ route('courses.quizzes.show', [$course, $quiz]) }}" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg px-4 py-2.5 shadow-sm transition-all duration-150">再受験する</a>
+            @endcan
             <a href="{{ route('courses.show', $course) }}" class="bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 font-medium rounded-lg px-4 py-2.5 transition-all duration-150">コースに戻る</a>
         </div>
     </div>

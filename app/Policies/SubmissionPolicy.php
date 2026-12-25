@@ -15,9 +15,15 @@ class SubmissionPolicy
             return false;
         }
 
-        return Enrollment::where('user_id', $user->id)
+        if ($quiz->lesson->chapter->course_id !== $course->id) {
+            return false;
+        }
+
+        $isEnrolled = Enrollment::where('user_id', $user->id)
             ->where('course_id', $course->id)
             ->where('status', 'active')
             ->exists();
+
+        return $isEnrolled && ! $quiz->isPassedBy($user);
     }
 }
