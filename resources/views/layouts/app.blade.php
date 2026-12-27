@@ -108,6 +108,14 @@
                 </div>
             @endif
 
+            @if(session('error'))
+                <div class="mx-4 sm:mx-6 lg:mx-8 mt-4">
+                    <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm font-medium">
+                        {{ session('error') }}
+                    </div>
+                </div>
+            @endif
+
             @if($errors->any())
                 <div class="mx-4 sm:mx-6 lg:mx-8 mt-4">
                     <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl">
