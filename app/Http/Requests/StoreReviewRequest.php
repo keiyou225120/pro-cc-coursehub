@@ -11,6 +11,18 @@ class StoreReviewRequest extends FormRequest
         return true;
     }
 
+    /**
+     * ブラウザは改行を \r\n で送る。画面の maxlength と同じく 1 文字として数えるためにそろえる。
+     */
+    protected function prepareForValidation(): void
+    {
+        $comment = $this->input('comment');
+
+        if (is_string($comment)) {
+            $this->merge(['comment' => str_replace("\r\n", "\n", $comment)]);
+        }
+    }
+
     public function rules(): array
     {
         return [
