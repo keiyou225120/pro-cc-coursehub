@@ -50,9 +50,7 @@ class CourseController extends Controller
             $enrollment = $course->enrollments()
                 ->where('user_id', auth()->id())
                 ->first();
-            $hasReviewed = $course->reviews()
-                ->where('user_id', auth()->id())
-                ->exists();
+            $hasReviewed = $course->isReviewedBy(auth()->user());
         }
 
         $reviews = $course->reviews()->with('user')->latest()->paginate(10);
