@@ -75,7 +75,7 @@
         <h2 class="text-lg font-semibold text-gray-900 mb-3">レビュー</h2>
 
         @can('create', [\App\Models\Review::class, $course])
-            <form method="POST" action="{{ route('courses.reviews.store', $course) }}" class="space-y-4 mb-6">
+            <form method="POST" action="{{ route('courses.reviews.store', $course) }}" class="space-y-4 mb-6" x-data="{ submitting: false }" @submit="submitting = true">
                 @csrf
                 <div>
                     <label for="rating" class="block text-sm font-medium text-gray-700 mb-1">評価</label>
@@ -91,7 +91,15 @@
                     <textarea name="comment" id="comment" rows="4" maxlength="1000"
                         class="w-full rounded-lg border-gray-300 shadow-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 px-3 py-2.5 border">{{ old('comment') }}</textarea>
                 </div>
-                <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg px-5 py-2.5 shadow-sm transition-all duration-150">レビューを投稿</button>
+                <button type="submit" :disabled="submitting"
+                    :class="submitting ? 'opacity-50 cursor-not-allowed' : ''"
+                    class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg px-5 py-2.5 shadow-sm transition-all duration-150">
+                    <span x-show="!submitting">レビューを投稿</span>
+                    <span x-show="submitting" class="flex items-center">
+                        <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                        投稿中...
+                    </span>
+                </button>
             </form>
         @endcan
 
