@@ -53,7 +53,8 @@ class CourseController extends Controller
             $hasReviewed = $course->isReviewedBy(auth()->user());
         }
 
-        $reviews = $course->reviews()->with('user')->latest()->paginate(10);
+        // 投稿日時が同じ場合もページ間で順番が変わらないように、id でも並べる
+        $reviews = $course->reviews()->with('user')->latest()->latest('id')->paginate(10);
 
         return view('courses.show', compact('course', 'enrollment', 'hasReviewed', 'reviews'));
     }
