@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Course;
 use App\Models\Category;
+use App\Models\Course;
 use Illuminate\Http\Request;
 
 class CourseController extends Controller
@@ -18,7 +18,7 @@ class CourseController extends Controller
             $search = $request->input('search');
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%");
+                    ->orWhere('description', 'like', "%{$search}%");
             });
         }
 
@@ -45,12 +45,17 @@ class CourseController extends Controller
         $course->load('chapters.lessons', 'user', 'category', 'tags');
 
         $enrollment = null;
+        $hasReviewed = false;
         if (auth()->user()->isStudent()) {
             $enrollment = $course->enrollments()
                 ->where('user_id', auth()->id())
                 ->first();
+            $hasReviewed = $course->isReviewedBy(auth()->user());
         }
 
-        return view('courses.show', compact('course', 'enrollment'));
+        // 投稿日時が同じ場合もページ間で順番が変わらないように、id でも並べる
+        $reviews = $course->reviews()->with('user')->latest()->latest('id')->paginate(10);
+
+        return view('courses.show', compact('course', 'enrollment', 'hasReviewed', 'reviews'));
     }
 }

@@ -48,9 +48,19 @@ class Course extends Model
         return $this->hasMany(Enrollment::class);
     }
 
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
+
     public function tags(): BelongsToMany
     {
         return $this->belongsToMany(Tag::class, 'course_tag');
+    }
+
+    public function isReviewedBy(User $user): bool
+    {
+        return $this->reviews()->where('user_id', $user->id)->exists();
     }
 
     public function scopePublished($query)
@@ -68,11 +78,11 @@ class Course extends Model
 
     public function getProgressRate($userId): int
     {
-        $totalLessons = $this->chapters()->withCount('lessons')->get()
-            ->sum('lessons_count');
+        $lessonIds = $this->getAllLessonIds();
+        $totalLessons = count($lessonIds);
 
         $completedLessons = LessonProgress::where('user_id', $userId)
-            ->whereIn('lesson_id', $this->getAllLessonIds())
+            ->whereIn('lesson_id', $lessonIds)
             ->where('status', 'completed')
             ->count();
 
