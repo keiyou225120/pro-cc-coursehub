@@ -35,4 +35,12 @@ class Quiz extends Model
     {
         return $this->hasMany(Submission::class);
     }
+
+    public function isPassedBy(User $user): bool
+    {
+        return $this->submissions()
+            ->where('user_id', $user->id)
+            ->where('score', '>=', $this->passing_score)
+            ->exists();
+    }
 }
