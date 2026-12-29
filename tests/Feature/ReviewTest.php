@@ -107,7 +107,8 @@ class ReviewTest extends TestCase
             'rating' => 4,
         ]);
 
-        $response->assertStatus(403);
+        $response->assertRedirect("/courses/{$this->course->id}");
+        $response->assertSessionHas('error', 'このコースには既にレビューを投稿しています。');
         $this->assertDatabaseCount('reviews', 1);
     }
 

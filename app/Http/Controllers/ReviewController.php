@@ -11,6 +11,11 @@ class ReviewController extends Controller
 {
     public function store(StoreReviewRequest $request, Course $course)
     {
+        // 投稿済みは 403 にせず、画面に戻して知らせる（別のタブや「戻る」からの再送信）
+        if ($course->isReviewedBy(auth()->user())) {
+            return $this->redirectAlreadyReviewed($course);
+        }
+
         $this->authorize('create', [Review::class, $course]);
 
         $validated = $request->validated();
@@ -24,11 +29,16 @@ class ReviewController extends Controller
             ]);
         } catch (UniqueConstraintViolationException) {
             // 同時送信で認可チェックをすり抜けた場合
-            return redirect()->route('courses.show', $course)
-                ->with('error', 'このコースには既にレビューを投稿しています。');
+            return $this->redirectAlreadyReviewed($course);
         }
 
         return redirect()->route('courses.show', $course)
             ->with('success', 'レビューを投稿しました。');
+    }
+
+    private function redirectAlreadyReviewed(Course $course)
+    {
+        return redirect()->route('courses.show', $course)
+            ->with('error', 'このコースには既にレビューを投稿しています。');
     }
 }
