@@ -54,6 +54,75 @@ class CourseTest extends TestCase
         $response->assertSee($course->title);
     }
 
+    public function test_admin_can_view_draft_course(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $course = Course::factory()->create([
+            'user_id' => $this->coach->id,
+            'category_id' => $this->category->id,
+            'status' => 'draft',
+        ]);
+
+        $response = $this->actingAs($admin)->get("/courses/{$course->id}");
+
+        $response->assertStatus(200);
+        $response->assertSee($course->title);
+    }
+
+    public function test_coach_can_view_own_draft_course(): void
+    {
+        $course = Course::factory()->create([
+            'user_id' => $this->coach->id,
+            'category_id' => $this->category->id,
+            'status' => 'draft',
+        ]);
+
+        $response = $this->actingAs($this->coach)->get("/courses/{$course->id}");
+
+        $response->assertStatus(200);
+        $response->assertSee($course->title);
+    }
+
+    public function test_coach_cannot_view_other_coaches_draft_course(): void
+    {
+        $otherCoach = User::factory()->create(['role' => 'coach']);
+        $course = Course::factory()->create([
+            'user_id' => $otherCoach->id,
+            'category_id' => $this->category->id,
+            'status' => 'draft',
+        ]);
+
+        $response = $this->actingAs($this->coach)->get("/courses/{$course->id}");
+
+        $response->assertStatus(403);
+    }
+
+    public function test_student_cannot_view_draft_course(): void
+    {
+        $course = Course::factory()->create([
+            'user_id' => $this->coach->id,
+            'category_id' => $this->category->id,
+            'status' => 'draft',
+        ]);
+
+        $response = $this->actingAs($this->student)->get("/courses/{$course->id}");
+
+        $response->assertStatus(403);
+    }
+
+    public function test_student_cannot_view_archived_course(): void
+    {
+        $course = Course::factory()->create([
+            'user_id' => $this->coach->id,
+            'category_id' => $this->category->id,
+            'status' => 'archived',
+        ]);
+
+        $response = $this->actingAs($this->student)->get("/courses/{$course->id}");
+
+        $response->assertStatus(403);
+    }
+
     public function test_coach_can_create_course(): void
     {
         $tags = Tag::factory()->count(2)->create();
