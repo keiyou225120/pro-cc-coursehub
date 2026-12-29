@@ -34,5 +34,19 @@
       "Bash(cp * .env)",
       "Bash(mv * .env)"
     ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": ": 'PHP整形(Pint)'; f=$(jq -r '.tool_input.file_path // empty'); case \"$f\" in *.blade.php) ;; \"$CLAUDE_PROJECT_DIR\"/*.php) cd \"$CLAUDE_PROJECT_DIR\" && ./vendor/bin/sail pint \"${f#\"$CLAUDE_PROJECT_DIR\"/}\" ;; esac",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
   }
 }

@@ -69,5 +69,64 @@
             </div>
         @endforeach
     </div>
+
+    {{-- レビュー --}}
+    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 mt-6">
+        <h2 class="text-lg font-semibold text-gray-900 mb-3">レビュー</h2>
+
+        @can('create', [\App\Models\Review::class, $course])
+            <form method="POST" action="{{ route('courses.reviews.store', $course) }}" class="space-y-4 mb-6" x-data="{ submitting: false }" @submit="submitting = true">
+                @csrf
+                <div>
+                    <label for="rating" class="block text-sm font-medium text-gray-700 mb-1">評価</label>
+                    <select name="rating" id="rating" required class="w-full rounded-lg border-gray-300 shadow-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 px-3 py-2.5 border">
+                        <option value="">選択してください</option>
+                        @for($i = 5; $i >= 1; $i--)
+                            <option value="{{ $i }}" {{ old('rating') == $i ? 'selected' : '' }}>{{ str_repeat('★', $i) }}（{{ $i }}）</option>
+                        @endfor
+                    </select>
+                </div>
+                <div>
+                    <label for="comment" class="block text-sm font-medium text-gray-700 mb-1">コメント（任意）</label>
+                    <textarea name="comment" id="comment" rows="4" maxlength="1000"
+                        class="w-full rounded-lg border-gray-300 shadow-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 px-3 py-2.5 border">{{ old('comment') }}</textarea>
+                </div>
+                <button type="submit" :disabled="submitting"
+                    :class="submitting ? 'opacity-50 cursor-not-allowed' : ''"
+                    class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg px-5 py-2.5 shadow-sm transition-all duration-150">
+                    <span x-show="!submitting">レビューを投稿</span>
+                    <span x-show="submitting" class="flex items-center">
+                        <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                        投稿中...
+                    </span>
+                </button>
+            </form>
+        @endcan
+
+        @if($hasReviewed)
+            <p class="text-sm text-gray-500 mb-4">このコースのレビューは投稿済みです。</p>
+        @endif
+
+        <ul class="divide-y divide-gray-200">
+            @forelse($reviews as $review)
+                <li class="py-4">
+                    <div class="flex flex-wrap items-center gap-3 text-sm text-gray-500 mb-1">
+                        <span class="text-amber-500" aria-label="評価 {{ $review->rating }}">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}</span>
+                        <span class="font-medium text-gray-900">{{ $review->user?->name ?? '退会したユーザー' }}</span>
+                        <span>{{ $review->created_at->format('Y/m/d') }}</span>
+                    </div>
+                    @if($review->comment)
+                        <p class="text-gray-700 leading-relaxed whitespace-pre-line break-words">{{ $review->comment }}</p>
+                    @endif
+                </li>
+            @empty
+                <li class="py-4 text-sm text-gray-500">レビューはまだありません。</li>
+            @endforelse
+        </ul>
+
+        <div class="mt-4">
+            {{ $reviews->links() }}
+        </div>
+    </div>
 </div>
 @endsection

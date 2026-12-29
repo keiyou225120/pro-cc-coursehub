@@ -48,9 +48,19 @@ class Course extends Model
         return $this->hasMany(Enrollment::class);
     }
 
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
+
     public function tags(): BelongsToMany
     {
         return $this->belongsToMany(Tag::class, 'course_tag');
+    }
+
+    public function isReviewedBy(User $user): bool
+    {
+        return $this->reviews()->where('user_id', $user->id)->exists();
     }
 
     public function scopePublished($query)
