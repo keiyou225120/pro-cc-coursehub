@@ -65,25 +65,7 @@ class CoachCourseController extends Controller
             $validated = $request->validated();
 
 
-            // ============================================
-            // 2. スラッグ生成
-            // ============================================
-
-            // タイトルからスラッグを生成
-            $slug = Str::slug($validated['title']);
-
-            // 空のスラッグ対策（日本語タイトルの場合）
-            if (empty($slug)) {
-                $slug = 'course-' . time();
-            }
-
-            // スラッグの重複チェック
-            $originalSlug = $slug;
-            $slugCount = 1;
-            while (Course::where('slug', $slug)->exists()) {
-                $slug = $originalSlug . '-' . $slugCount;
-                $slugCount++;
-            }
+            $slug = $this->generateSlug($validated['title']);
 
 
             // ============================================
@@ -268,5 +250,25 @@ class CoachCourseController extends Controller
 
         return redirect()->route('coach.courses.index')
             ->with('success', 'コースを削除しました。');
+    }
+
+    private function generateSlug(string $title): string
+    {
+        $slug = Str::slug($title);
+
+        // 空のスラッグ対策（日本語タイトルの場合）
+        if (empty($slug)) {
+            $slug = 'course-' . time();
+        }
+
+        // スラッグの重複チェック
+        $originalSlug = $slug;
+        $slugCount = 1;
+        while (Course::where('slug', $slug)->exists()) {
+            $slug = $originalSlug . '-' . $slugCount;
+            $slugCount++;
+        }
+
+        return $slug;
     }
 }
