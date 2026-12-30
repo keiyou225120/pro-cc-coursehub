@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreCourseRequest extends FormRequest
 {
@@ -14,7 +15,14 @@ class StoreCourseRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title' => ['required', 'string', 'max:255'],
+            'title' => [
+                'bail',
+                'required',
+                'string',
+                'max:255',
+                // 同じコーチ内でのタイトル重複を禁止する
+                Rule::unique('courses', 'title')->where('user_id', $this->user()->id),
+            ],
             'category_id' => ['required', 'exists:categories,id'],
             'description' => ['required', 'string'],
             'difficulty' => ['required', 'in:beginner,intermediate,advanced'],
@@ -32,6 +40,7 @@ class StoreCourseRequest extends FormRequest
             'title.required' => 'コースタイトルは必須です。',
             'title.string' => 'コースタイトルは文字列で入力してください。',
             'title.max' => 'コースタイトルは255文字以内で入力してください。',
+            'title.unique' => '同じタイトルのコースが既に存在します。',
             'category_id.required' => 'カテゴリは必須です。',
             'category_id.exists' => '選択されたカテゴリは存在しません。',
             'description.required' => 'コースの概要は必須です。',

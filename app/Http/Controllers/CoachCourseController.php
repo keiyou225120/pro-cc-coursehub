@@ -49,7 +49,7 @@ class CoachCourseController extends Controller
     /**
      * コース新規作成処理
      *
-     * タイトル重複チェック、スラッグ生成、画像アップロード、タグ同期、
+     * スラッグ生成、画像アップロード、タグ同期、
      * 初期チャプター作成などを全て行う
      *
      * TODO: 画像処理をServiceに移動
@@ -63,17 +63,6 @@ class CoachCourseController extends Controller
             // ============================================
 
             $validated = $request->validated();
-
-            // タイトルの重複チェック（同じコーチ内で）
-            $existingCourse = Course::where('user_id', auth()->id())
-                ->where('title', $validated['title'])
-                ->first();
-
-            if ($existingCourse) {
-                return back()->withInput()->withErrors([
-                    'title' => '同じタイトルのコースが既に存在します。',
-                ]);
-            }
 
 
             // ============================================
