@@ -57,32 +57,16 @@ class CoachCourseController extends Controller
     public function store(StoreCourseRequest $request)
     {
         try {
-
-            // ============================================
-            // 1. バリデーション
-            // ============================================
-
             $validated = $request->validated();
-
-
             $slug = $this->generateSlug($validated['title']);
-
-
             $imagePath = $this->storeImage($request);
 
-            // 保存に失敗した場合
             if ($imagePath === false) {
                 return back()->withInput()->withErrors([
                     'image' => '画像のアップロードに失敗しました。',
                 ]);
             }
 
-
-            // ============================================
-            // 4. Course レコード作成
-            // ============================================
-
-            // コースをデータベースに保存
             $course = Course::create([
                 'user_id' => auth()->id(),
                 'category_id' => $validated['category_id'],
@@ -92,63 +76,33 @@ class CoachCourseController extends Controller
                 'difficulty' => $validated['difficulty'],
                 'image_path' => $imagePath,
                 'status' => $validated['status'],
-                'published_at' => null, // 後で設定する
+                'published_at' => null, // 公開の場合は後で設定する
             ]);
-
 
             $this->syncTags($course, $validated);
 
-
-            // ============================================
-            // 6. 初期 Chapter の自動作成
-            // ============================================
-
-            // コース作成時に最初のチャプターを自動生成
-            // これにより、コーチがすぐにレッスンを追加できる
+            // コーチがすぐにレッスンを追加できるように、最初のチャプターを作成する
             Chapter::create([
                 'course_id' => $course->id,
                 'title' => 'はじめに',
                 'order' => 1,
             ]);
 
-
-            // ============================================
-            // 7. ステータスに応じた published_at の設定
-            // ============================================
-
-            // 公開ステータスの場合は公開日時を設定
             if ($validated['status'] === 'published') {
                 $course->update([
                     'published_at' => now(),
                 ]);
             }
 
-            // 下書きの場合は published_at は null のまま
-            // ※ archived は新規作成時には選択不可
-
-
-            // ============================================
-            // 8. リダイレクト
-            // ============================================
-
-            // コース一覧にリダイレクト（成功メッセージ付き）
             return redirect()->route('coach.courses.index')
                 ->with('success', 'コースを作成しました。');
-
         } catch (\Exception $e) {
-
-            // ============================================
-            // 9. エラーハンドリング
-            // ============================================
-
-            // ログにエラーを記録
             \Log::error('コース作成エラー: ' . $e->getMessage(), [
                 'user_id' => auth()->id(),
                 'request_data' => $request->except(['image']),
                 'trace' => $e->getTraceAsString(),
             ]);
 
-            // エラーメッセージを表示して入力フォームに戻す
             return back()->withInput()->withErrors([
                 'error' => 'コースの作成中にエラーが発生しました。もう一度お試しください。',
             ]);
