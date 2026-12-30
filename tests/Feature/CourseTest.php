@@ -183,7 +183,7 @@ class CourseTest extends TestCase
     /**
      * @dataProvider invalidCourseInputProvider
      */
-    public function test_store_rejects_invalid_input(string $field, mixed $value): void
+    public function test_store_rejects_invalid_input(string $field, mixed $value, string $errorKey): void
     {
         Storage::fake('public');
         $payload = $this->validCoursePayload();
@@ -194,28 +194,28 @@ class CourseTest extends TestCase
             ->post('/coach/courses', $payload);
 
         $response->assertRedirect('/coach/courses/create');
-        $response->assertSessionHasErrors('error');
+        $response->assertSessionHasErrors($errorKey);
         $this->assertDatabaseCount('courses', 0);
     }
 
     public static function invalidCourseInputProvider(): array
     {
         return [
-            'title is missing' => ['title', null],
-            'title is 256 characters' => ['title', str_repeat('あ', 256)],
-            'category_id is missing' => ['category_id', null],
-            'category_id does not exist' => ['category_id', 999999],
-            'description is missing' => ['description', null],
-            'difficulty is missing' => ['difficulty', null],
-            'difficulty is unknown' => ['difficulty', 'expert'],
-            'status is missing' => ['status', null],
-            'status is archived' => ['status', 'archived'],
-            'image is not an image' => ['image', fn () => UploadedFile::fake()->create('document.pdf', 100, 'application/pdf')],
-            'image is webp' => ['image', fn () => UploadedFile::fake()->image('course.webp')],
-            'image is 2049KB' => ['image', fn () => UploadedFile::fake()->image('course.jpg')->size(2049)],
-            'tags is not an array' => ['tags', '1'],
-            'tag does not exist' => ['tags', [999999]],
-            'new_tags is not a string' => ['new_tags', ['Laravel']],
+            'title is missing' => ['title', null, 'title'],
+            'title is 256 characters' => ['title', str_repeat('あ', 256), 'title'],
+            'category_id is missing' => ['category_id', null, 'category_id'],
+            'category_id does not exist' => ['category_id', 999999, 'category_id'],
+            'description is missing' => ['description', null, 'description'],
+            'difficulty is missing' => ['difficulty', null, 'difficulty'],
+            'difficulty is unknown' => ['difficulty', 'expert', 'difficulty'],
+            'status is missing' => ['status', null, 'status'],
+            'status is archived' => ['status', 'archived', 'status'],
+            'image is not an image' => ['image', fn () => UploadedFile::fake()->create('document.pdf', 100, 'application/pdf'), 'image'],
+            'image is webp' => ['image', fn () => UploadedFile::fake()->image('course.webp'), 'image'],
+            'image is 2049KB' => ['image', fn () => UploadedFile::fake()->image('course.jpg')->size(2049), 'image'],
+            'tags is not an array' => ['tags', '1', 'tags'],
+            'tag does not exist' => ['tags', [999999], 'tags.0'],
+            'new_tags is not a string' => ['new_tags', ['Laravel'], 'new_tags'],
         ];
     }
 
